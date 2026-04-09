@@ -613,6 +613,7 @@ export function WallCalendar() {
             <span className="text-[10px] md:text-xs font-bold tracking-[0.4em] uppercase text-[#5F6368]">
               {format(currentMonth, 'yyyy')}
             </span>
+            <span className="mt-0.5 whitespace-nowrap text-[#5F6368]" style={{fontSize: 9, opacity: 0.5}}>← → keys to navigate</span>
           </motion.div>
 
           <button onClick={() => navigate('next')} aria-label="Next month"
@@ -634,11 +635,6 @@ export function WallCalendar() {
                 {selectedStart ? format(selectedStart, 'MMM d') : 'Notes'}
                 {selectedEnd && !isSameDay(selectedStart!, selectedEnd) ? ` → ${format(selectedEnd, 'MMM d')}` : ''}
               </h2>
-              {noteText.trim() && (
-                <button onClick={doSaveNote} className="p-1.5 rounded-full text-white active:scale-95 transition-all" style={{ background: pal.accent }}>
-                  <Plus className="w-4 h-4" />
-                </button>
-              )}
             </div>
 
             <div className="flex-1 flex flex-col gap-3 overflow-y-auto custom-scrollbar pb-4 relative">
@@ -678,14 +674,30 @@ export function WallCalendar() {
                 </motion.div>
               ))}
 
-              <textarea value={noteText} onChange={e => setNoteText(e.target.value)}
-                placeholder="Capture your thoughts..."
-                className="w-full min-h-[100px] p-3 rounded-lg border border-[#E8EAED] bg-white/60 outline-none focus:bg-white transition-all text-xs resize-none"
-                style={{ boxShadow: DESIGN_TOKENS.shadows.glassmorphInset }}
-                onFocus={e => e.target.style.borderColor = pal.accent}
-                onBlur={e => e.target.style.borderColor = '#E8EAED'}
-                onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); doSaveNote(); } }}
-              />
+              <div className="relative">
+                <textarea value={noteText} onChange={e => setNoteText(e.target.value)}
+                  placeholder="Capture your thoughts..."
+                  className="w-full min-h-[100px] p-3 rounded-lg border border-[#E8EAED] bg-white/60 outline-none focus:bg-white transition-all text-xs resize-none"
+                  style={{ boxShadow: DESIGN_TOKENS.shadows.glassmorphInset }}
+                  onFocus={e => e.target.style.borderColor = pal.accent}
+                  onBlur={e => e.target.style.borderColor = '#E8EAED'}
+                  onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); doSaveNote(); } }}
+                />
+                <AnimatePresence>
+                  {noteText.trim().length > 0 && (
+                    <motion.button
+                      initial={{ opacity: 0, height: 0, marginTop: 0 }} 
+                      animate={{ opacity: 1, height: 32, marginTop: 8 }} 
+                      exit={{ opacity: 0, height: 0, marginTop: 0 }}
+                      onClick={doSaveNote}
+                      className="w-full rounded-lg text-white text-xs font-medium transition-all active:scale-[0.98] flex items-center justify-center gap-1.5 overflow-hidden"
+                      style={{ background: pal.accent }}
+                    >
+                      Save Note
+                    </motion.button>
+                  )}
+                </AnimatePresence>
+              </div>
             </div>
           </div>
 
@@ -751,7 +763,7 @@ export function WallCalendar() {
                       role="gridcell"
                       aria-label={`${format(day, 'MMMM d, yyyy')}${holiday ? `, ${holiday.name}` : ''}`}
                       className={clsx(
-                        "focus-ring relative flex flex-col items-center justify-center cursor-pointer transition-all rounded-lg",
+                        "group focus-ring relative flex flex-col items-center justify-center cursor-pointer transition-all rounded-lg",
                         !isCurrentMonth && "opacity-20 pointer-events-none",
                         isDayToday && !isSelected && "today-pulse",
                         isFocused && "ring-2 ring-offset-1 rounded-xl",
@@ -788,8 +800,12 @@ export function WallCalendar() {
                       )}
                       {/* inRange: accent bg strip, no radius — PAINT effect */}
                       {inRange && (
-                        <motion.div className="absolute inset-y-[12%] left-0 right-0"
-                          style={{ background: `rgba(${pal.accentRgb}, 0.1)`, transformOrigin: 'left center' }}
+                        <motion.div className="absolute inset-y-[12%] left-0 right-0 border-t border-b"
+                          style={{
+                            background: `rgba(${pal.accentRgb}, 0.18)`,
+                            borderColor: `rgba(${pal.accentRgb}, 0.25)`,
+                            transformOrigin: 'left center'
+                          }}
                           initial={{ scaleX: 0, opacity: 0 }}
                           animate={{ scaleX: 1, opacity: 1 }}
                           transition={{ delay: rangePaintDelay, duration: 0.18, ease: [0.4, 0, 0.2, 1] }}
@@ -798,9 +814,9 @@ export function WallCalendar() {
 
                       {/* Holiday dot */}
                       {holiday && isCurrentMonth && (
-                        <div className="absolute bottom-1.5 z-10 group/holiday flex justify-center w-full">
+                        <div className="absolute bottom-1.5 flex justify-center w-full z-10 pointer-events-none">
                           <div className="w-1.5 h-1.5 rounded-full shadow-sm" style={{ background: '#F97316' }} />
-                          <div className="absolute bottom-full mb-1 bg-white/95 backdrop-blur-sm border border-[#E8EAED] px-2 py-1 rounded-md opacity-0 group-hover/holiday:opacity-100 transition-opacity z-[100] whitespace-nowrap text-[9px] font-bold text-[#1a1a1a]"
+                          <div className="absolute bottom-full mb-1 bg-white/95 backdrop-blur-sm border border-[#E8EAED] px-2 py-1 rounded-md opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap text-[9px] font-bold text-[#1a1a1a]"
                             style={{ boxShadow: '0 4px 12px rgba(0,0,0,0.08)' }}
                           >{holiday.name}</div>
                         </div>

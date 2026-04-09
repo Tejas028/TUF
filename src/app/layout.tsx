@@ -5,7 +5,7 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Wall Calendar",
+  title: "Kinetic — Wall Calendar",
   description: "Hyper-realistic daily planning dashboard",
 };
 
