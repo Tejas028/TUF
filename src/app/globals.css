@@ -1,0 +1,32 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  height: 100%;
+  width: 100%;
+}
+
+textarea::placeholder {
+  opacity: 0.35;
+}
+
+textarea {
+  font-family: inherit;
+}
+
+/* Remove scrollbar from textareas */
+textarea::-webkit-scrollbar {
+  display: none;
+}
+textarea {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
